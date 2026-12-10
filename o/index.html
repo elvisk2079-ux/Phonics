@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phonics — O [ɒ]</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9e9;color:#26382d;font:18px system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:16px}
+header{background:#e5f3d9;border:4px solid #65a64e;border-radius:26px;padding:15px;text-align:center}
+h1{margin:0;color:#276b39;font-size:32px}
+.sub{color:#50634f;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:15px 0}
+button{font:inherit;cursor:pointer;background:#fff;border:2px solid #8bb77b;border-radius:16px;padding:12px 18px;color:#243b29;box-shadow:0 3px 0 #c6d9ba}
+button:disabled{opacity:.6;cursor:default}
+button.active,button.primary{background:#287b43;color:#fff;border-color:#287b43}
+button.good{background:#bce9ae;border-color:#43893b}
+button.bad{background:#ffdfd7;border-color:#c45543}
+button.audio{padding:6px 14px;font-size:20px;box-shadow:none}
+section{border:3px solid #79b65b;border-radius:24px;padding:18px;background:#fffdf5;text-align:center;margin:18px 0}
+.word{font-size:46px;font-weight:800;letter-spacing:2px}
+.ipa{color:#50634f;font-size:20px}
+.ru{font-size:26px;margin:6px 0}
+.ru.big{font-size:34px;font-weight:700}
+.vowel{color:#c34330}
+.pic{width:150px;height:130px;object-fit:contain;display:block;margin:8px auto;background:#fff;border-radius:18px}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:16px auto}
+.opts4 button{font-size:22px;padding:8px}
+.opts4 button img.pic{width:100%;height:120px;margin:0}
+.opts4 button.word-opt{font-size:30px;font-weight:700;padding:18px}
+.q{padding:18px 0;border-top:1px solid #d5dfbf}
+.q:first-of-type{border-top:0}
+.hint{min-height:28px;font-weight:650;margin:6px}
+.progress{font-weight:700;color:#276b39}
+.letters{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.letters button{font-size:28px;min-width:52px}
+.built{min-height:50px;letter-spacing:6px}
+.foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.deckcard{position:relative;max-width:440px;min-height:330px;margin:12px auto;border:2px solid #8bb77b;border-radius:20px;background:#fff;cursor:pointer;padding:20px 16px 56px}
+.deckcard .front,.deckcard .back{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:290px}
+.deckcard .back{display:none}
+.deckcard.flipped .front{display:none}
+.deckcard.flipped .back{display:flex}
+.deckcard .word{font-size:60px}
+.deckcard .audio{position:absolute;bottom:14px;left:50%;transform:translateX(-50%)}
+.deckcard .tap{position:absolute;top:6px;left:0;right:0;margin:0}
+.ctr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ctr button{min-width:140px}
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px;margin:16px auto}
+.mem{height:110px;border:2px solid #8bb77b;border-radius:16px;background:#e5f3d9;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;user-select:none}
+.mem .face{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.mem.open .face{display:flex}
+.mem.open .back{display:none}
+.mem .face img{width:100%;height:100%;object-fit:contain}
+.mem[data-done]{background:#bce9ae;border-color:#43893b;cursor:default}
+.drag-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:16px auto;align-items:center}
+.drag{touch-action:none;cursor:grab;background:#fff;border:2px solid #8bb77b;border-radius:16px;padding:6px;user-select:none}
+.drag img{width:100%;height:100px;object-fit:contain;display:block}
+.drop{border:3px dashed #8bb77b;border-radius:16px;padding:18px 8px;font-size:30px;font-weight:800;background:#fff}
+.drop.good{background:#bce9ae;border-style:solid;border-color:#43893b}
+.drop.shake{background:#ffdfd7;border-color:#c45543}
+.drag.done{opacity:.35;pointer-events:none}
+.ghost{position:fixed;pointer-events:none;width:130px;opacity:.9;z-index:10;transform:rotate(-4deg)}
+.ghost img{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px;margin:14px auto}
+.tile{border:3px solid #cfd9c4;border-radius:16px;background:#fff;padding:4px;cursor:pointer}
+.tile img{width:100%;height:95px;object-fit:contain;display:block}
+.tile.sel{border-color:#287b43;background:#e5f3d9}
+.tile.ok{border-color:#43893b;background:#bce9ae}
+.tile.no{border-color:#c45543;background:#ffdfd7}
+.story{line-height:1.9;font-size:24px}
+.story .blank{display:inline-block;min-width:110px;border-bottom:3px solid #287b43}
+.note{color:#8a4b2b;font-size:14px}
+footer{text-align:center;font-size:13px;margin:20px;color:#596d53}
+@media(max-width:480px){main{padding:9px}section{padding:12px}.word{font-size:38px}.deckcard .word{font-size:48px}.mem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.pic{width:120px;height:110px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Phonics · O o [ɒ]</h1>
+  <div>Учимся читать · Short O</div>
+</header>
+
+<nav id="nav"></nav>
+<p class="note" id="note"></p>
+<div id="screen"></div>
+
+<footer>© Чемоданчик учителя английского</footer>
+</main>
+
+<script>
+// Words from the "O [ɒ]" set: pictures in images/, Russian translation shown on the card back.
+const W=[
+{w:'dog',ru:'собака',ipa:'/dɒɡ/',img:'images/dog.webp'},
+{w:'fox',ru:'лиса',ipa:'/fɒks/',img:'images/fox.webp'},
+{w:'box',ru:'коробка',ipa:'/bɒks/',img:'images/box.webp'},
+{w:'log',ru:'бревно',ipa:'/lɒɡ/',img:'images/log.webp'},
+{w:'rock',ru:'камень',ipa:'/rɒk/',img:'images/rock.webp'},
+{w:'sock',ru:'носок',ipa:'/sɒk/',img:'images/sock.webp'},
+{w:'top',ru:'волчок',ipa:'/tɒp/',img:'images/top.webp'},
+{w:'doll',ru:'кукла',ipa:'/dɒl/',img:'images/doll.webp'},
+{w:'pot',ru:'кастрюля',ipa:'/pɒt/',img:'images/pot.webp'},
+{w:'mop',ru:'швабра',ipa:'/mɒp/',img:'images/mop.webp'}
+];
+// Words with other vowels (pictures from lesson A), used as distractors.
+const A=[
+{w:'cat',ru:'кот',img:'../a/images/cat.webp'},
+{w:'hat',ru:'шляпа',img:'../a/images/hat.webp'},
+{w:'bag',ru:'сумка',img:'../a/images/bag.webp'},
+{w:'van',ru:'фургон',img:'../a/images/van.webp'},
+{w:'jam',ru:'джем',img:'../a/images/jam.webp'},
+{w:'fan',ru:'вентилятор',img:'../a/images/fan.webp'},
+{w:'map',ru:'карта',img:'../a/images/map.webp'},
+{w:'bat',ru:'летучая мышь',img:'../a/images/bat.webp'},
+{w:'ant',ru:'муравей',img:'../a/images/ant.webp'},
+{w:'pan',ru:'сковорода',img:'../a/images/pan.webp'},
+{w:'mat',ru:'коврик',img:'../a/images/mat.webp'}
+];
+const names=['Карточки','1. Найди картинку','2. Послушай и выбери','3. Найди слово','4. Перетащи слово','5. Пары','6. Вставь O','7. Собери слово','8. Лишняя картинка','9. Поймай звук O','10. История'];
+const $=id=>document.getElementById(id);
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const pick=(arr,n,excl)=>shuffle(arr.filter(x=>x!==excl)).slice(0,n);
+const shw=x=>x.w.replace('o','<span class="vowel">o</span>');
+const pic=x=>'<img class="pic" src="'+x.img+'" alt="'+x.ru+'" loading="lazy">';
+const au=t=>'<button class="audio" onclick="event.stopPropagation();speak(\''+t+'\')" aria-label="Слушать">🔊 Слушать</button>';
+
+function speak(t){
+  if(!('speechSynthesis' in window)){$('note').textContent='Озвучка недоступна в этом браузере.';return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='en-GB'; u.rate=.8;
+  const v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB');
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+let stage=0, finished=new Set();
+function nav(){
+  $('nav').innerHTML=names.map((n,i)=>'<button class="'+(i===stage?'active':'')+'" onclick="go('+i+')">'+(finished.has(i)?'✓ ':'')+n+'</button>').join('');
+}
+function go(i){
+  stage=i; nav();
+  $('screen').innerHTML=R[i]();
+  if(i===0)initDeck();
+  if(i===4)initDrag();
+  if(i>0&&i!==9)prog(UNIT[i],DIV[i]);
+}
+const UNIT=[null,'.q','.q','.q','.drop','.mem','.q','.q','.q','.q','.q'];
+const DIV=[1,1,1,1,1,2,1,1,1,1,1];
+
+// Count finished units inside the current stage and update the counter.
+function prog(unit='.q',div=1){
+  const all=document.querySelectorAll('#screen '+unit).length;
+  const done=document.querySelectorAll('#screen '+unit+'[data-done]').length;
+  const p=$('prog');
+  if(p)p.textContent=(done/div)+' / '+(all/div);
+  if(all&&done===all&&!finished.has(stage)){finished.add(stage);nav()}
+}
+
+// Single-choice question handler: data-ok marks the right answer.
+function pickOpt(btn){
+  const q=btn.closest('.q');
+  if(q.dataset.done)return;
+  if(btn.dataset.ok){
+    q.dataset.done='1';
+    btn.classList.add('good');
+    q.querySelectorAll('button.opt').forEach(b=>b.disabled=true);
+    q.querySelector('.hint').textContent='Отлично! ⭐';
+    prog();
+  }else{
+    btn.classList.add('bad');
+    btn.disabled=true;
+    q.querySelector('.hint').textContent='Попробуй ещё раз!';
+  }
+}
+
+// ---------- 0. Cards ----------
+let dq=[], dl=new Set();
+function initDeck(){dq=W.map((_,i)=>i);dl=new Set();drawDeck()}
+function drawDeck(){
+  const d=$('deck');
+  if(!dq.length){d.innerHTML='<h3>Все карточки выучены! ⭐</h3><button class="primary" onclick="initDeck()">Начать заново</button>';finished.add(0);nav();return}
+  const w=W[dq[0]];
+  d.innerHTML='<p class="sub">Выучено: '+dl.size+' из '+W.length+'</p>'+
+  '<div class="deckcard" role="button" tabindex="0" onclick="this.classList.toggle(\'flipped\')">'+
+    '<div class="front"><div class="word">'+shw(w)+'</div><div class="ipa">'+w.ipa+'</div><div class="ru">'+w.ru+'</div></div>'+
+    '<div class="back">'+pic(w)+'<div class="ru big">'+w.ru+'</div></div>'+
+    '<p class="sub tap">Нажми на карточку, чтобы перевернуть</p>'+au(w.w)+
+  '</div>'+
+  '<div class="ctr"><button onclick="rate(false)">← Ещё учу</button><button class="primary" onclick="rate(true)">Знаю ✓ →</button></div>';
+}
+function rate(ok){
+  const i=dq.shift();
+  if(ok)dl.add(i); else dq.push(i);
+  drawDeck();
+}
+
+// ---------- Stage builders ----------
+const R=[
+// 0. Cards (drawn by initDeck)
+()=>'<section><h2>Карточки · Слушай и смотри</h2><div id="deck"></div></section>',
+
+// 1. Find the picture for the word
+()=>{
+  const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
+  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="word">'+shw(q.w)+'</div>'+au(q.w.w)+
+    '<div class="opts4">'+q.opts.map(o=>'<button class="opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+pic(o)+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 2. Listen and choose the picture
+()=>{
+  const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
+  return '<section><p class="progress" id="prog"></p><p>Нажми 🔊 и выбери картинку.</p>'+qs.map(q=>'<div class="q">'+au(q.w.w)+
+    '<div class="opts4">'+q.opts.map(o=>'<button class="opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+pic(o)+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 3. Find the word for the picture
+()=>{
+  const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
+  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q">'+pic(q.w)+
+    '<div class="opts4">'+q.opts.map(o=>'<button class="opt word-opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+o.w+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 4. Drag the picture onto its word (rounds of 4 words, 3 rounds)
+()=>'<section><h2>Перетащи картинку к слову</h2><p class="sub">Возьми картинку пальцем и положи её к нужному слову.</p><p class="progress" id="prog"></p><div id="dragArea"></div></section>',
+
+// 5. Memory pairs: 6 words, picture + word
+()=>{
+  const set=pick(W,6);
+  const tiles=shuffle(set.flatMap(w=>[
+    {id:w.w,html:pic(w)},
+    {id:w.w,html:'<span class="word-face">'+w.w+'</span>'}
+  ]));
+  return '<section><h2>Найди пару: картинка и слово</h2><p class="progress" id="prog"></p><div class="mem-grid">'+
+    tiles.map(t=>'<div class="mem" data-id="'+t.id+'" onclick="flipMem(this)"><div class="back">?</div><div class="face">'+t.html+'</div></div>').join('')+
+    '</div></section>';
+},
+
+// 6. Fill in the missing O
+()=>{
+  const qs=shuffle(W);
+  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q">'+pic(w)+
+    '<div class="word">'+w.w.replace('o','_')+'</div>'+
+    '<div class="opts4">'+shuffle(['o','a','e','i']).map(l=>'<button class="opt word-opt" data-ok="'+(l==='o'?'1':'')+'" onclick="pickOpt(this)">'+l+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 7. Build the word from letters
+()=>{
+  const qs=shuffle(W);
+  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q" data-word="'+w.w+'">'+pic(w)+
+    '<div class="built word"></div><div class="letters">'+shuffle(w.w.split('')).map(l=>'<button class="opt" onclick="addL(this)">'+l+'</button>').join('')+'</div>'+
+    '<div class="foot"><button onclick="resetL(this)">Сначала</button><button class="primary" onclick="checkL(this)">Проверить</button></div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 8. Odd one out: three O words and one word without O
+()=>{
+  const rounds=Array.from({length:6},()=>{
+    const good=pick(W,3), odd=pick(A,1)[0];
+    return {opts:shuffle([...good.map(x=>({...x,ok:false})),{...odd,ok:true}])};
+  });
+  return '<section><p class="progress" id="prog"></p><p>Найди картинку, в названии которой НЕТ звука [ɒ].</p>'+rounds.map(r=>'<div class="q"><div class="opts4">'+
+    r.opts.map(o=>'<button class="opt" data-ok="'+(o.ok?'1':'')+'" onclick="pickOpt(this)">'+pic(o)+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 9. Catch the O sound: tap every picture with [ɒ], then check
+()=>{
+  const tiles=shuffle([...pick(W,6).map(x=>({...x,isO:true})),...pick(A,6).map(x=>({...x,isO:false}))]);
+  return '<section><h2>Поймай звук O</h2><p>Нажми на все картинки, где есть звук [ɒ], и проверь.</p><div class="tiles" id="catch">'+
+    tiles.map((t,i)=>'<div class="tile" data-o="'+(t.isO?'1':'')+'" onclick="this.classList.toggle(\'sel\')">'+pic(t)+'</div>').join('')+
+    '</div><div class="foot"><button class="primary" onclick="checkCatch()">Проверить</button></div><p class="hint" id="catchHint"></p>'+
+    '</section>';
+},
+
+// 10. Story with gaps
+()=>{
+  const qs=[
+    ['Tom has a red ___.',['sock','box','pot','mop'],'sock'],
+    ['Dot stops by a ___.',['pond','box','top','mop'],'pond'],
+    ['A frog sits on a ___.',['log','dog','fox','doll'],'log'],
+    ['Dot ___ the sock.',['drops','takes','runs','sits'],'drops'],
+    ['Tom gets the sock. Dot sits by ___.',['Tom','pot','rock','box'],'Tom']
+  ];
+  return '<section><h2>Dot and the Red Sock</h2><p class="sub">Прочитай и выбери слово.</p><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="story">'+q[0].replace('___','<span class="blank"></span>')+'</div>'+
+    '<div class="opts4">'+shuffle(q[1]).map(o=>'<button class="opt word-opt" data-ok="'+(o===q[2]?'1':'')+'" onclick="pickOpt(this)">'+o+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+}
+];
+
+// ---------- Stage 0: cards ----------
+// (deck drawn by initDeck, called from go)
+
+// ---------- Stage 4: drag and drop ----------
+let drag=null, dragRounds=[];
+function initDrag(){
+  dragRounds=[];
+  const rounds=[pick(W,4),pick(W,4),pick(W,4)];
+  $('dragArea').innerHTML=rounds.map((set,ri)=>'<div class="drag-row" data-round="'+ri+'"><div>'+
+      shuffle(set).map(w=>'<div class="drag" data-id="'+w.w+'">'+pic(w)+'</div>').join('')+
+    '</div><div>'+shuffle(set).map(w=>'<div class="drop" data-id="'+w.w+'">'+w.w+'</div>').join('')+'</div></div>').join('');
+  prog('.drop',1);
+}
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.drag');
+  if(!el||el.classList.contains('done'))return;
+  const ghost=el.cloneNode(true);
+  ghost.classList.add('ghost');
+  document.body.appendChild(ghost);
+  drag={el,ghost};
+  moveGhost(e);
+});
+document.addEventListener('pointermove',e=>{if(drag)moveGhost(e)});
+document.addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const target=document.elementFromPoint(e.clientX,e.clientY);
+  const drop=target&&target.closest('.drop');
+  if(drop&&!drop.dataset.done){
+    if(drop.dataset.id===drag.el.dataset.id){
+      drop.dataset.done='1';drop.classList.add('good');
+      drag.el.classList.add('done');
+      prog('.drop',1);
+    }else{
+      drop.classList.add('shake');
+      setTimeout(()=>drop.classList.remove('shake'),500);
+    }
+  }
+  drag.ghost.remove();drag=null;
+});
+function moveGhost(e){drag.ghost.style.left=(e.clientX-60)+'px';drag.ghost.style.top=(e.clientY-50)+'px'}
+
+// ---------- Stage 5: memory ----------
+let openMem=[];
+function flipMem(el){
+  if(el.classList.contains('open')||el.dataset.done||openMem.length===2)return;
+  el.classList.add('open');
+  openMem.push(el);
+  if(openMem.length===2){
+    const [a,b]=openMem;
+    if(a.dataset.id===b.dataset.id&&a!==b){
+      a.dataset.done='1';b.dataset.done='1';
+      openMem=[];
+      prog('.mem',2);
+    }else{
+      setTimeout(()=>{a.classList.remove('open');b.classList.remove('open');openMem=[]},900);
+    }
+  }
+}
+
+// ---------- Stage 7: letters ----------
+function addL(btn){const q=btn.closest('.q');q.querySelector('.built').textContent+=btn.textContent;btn.disabled=true}
+function resetL(btn){const q=btn.closest('.q');q.querySelector('.built').textContent='';q.querySelectorAll('.letters button').forEach(b=>b.disabled=false)}
+function checkL(btn){
+  const q=btn.closest('.q');
+  if(q.dataset.done)return;
+  const built=q.querySelector('.built').textContent;
+  if(built===q.dataset.word){
+    q.dataset.done='1';
+    q.querySelector('.hint').textContent='Отлично! ⭐';
+    q.querySelectorAll('button').forEach(b=>b.disabled=true);
+    prog();
+  }else{
+    q.querySelector('.hint').textContent='Попробуй ещё раз! Нажми «Сначала».';
+  }
+}
+
+// ---------- Stage 9: catch the sound ----------
+function checkCatch(){
+  const tiles=document.querySelectorAll('#catch .tile');
+  let wrong=0;
+  tiles.forEach(t=>{
+    const should=t.dataset.o==='1', picked=t.classList.contains('sel');
+    t.classList.toggle('ok',should===picked);
+    t.classList.toggle('no',should!==picked);
+    if(should!==picked)wrong++;
+  });
+  const hint=$('catchHint');
+  if(wrong===0){
+    hint.textContent='Всё верно! ⭐';
+    finished.add(9);nav();
+  }else{
+    hint.textContent='Есть ошибки: '+wrong+'. Посмотри на красные рамки и попробуй ещё раз.';
+    setTimeout(()=>tiles.forEach(t=>t.classList.remove('ok','no')),1500);
+  }
+}
+
+// ---------- Start ----------
+if(!('speechSynthesis' in window))$('note').textContent='Озвучка может не работать в этом браузере.';
+nav();
+go(0);
+</script>
+</body>
+</html>
