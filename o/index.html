@@ -61,6 +61,12 @@ section{border:3px solid #79b65b;border-radius:24px;padding:18px;background:#fff
 .drop.good{background:#bce9ae;border-style:solid;border-color:#43893b}
 .drop.shake{background:#ffdfd7;border-color:#c45543}
 .drag.done{opacity:.35;pointer-events:none}
+.mp{border:3px solid #8bb77b;border-radius:16px;background:#fff;padding:14px 8px;margin:8px 0;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center}
+.mp .word-opt{font-size:26px;font-weight:700}
+.mp .ru{font-size:22px;margin:0}
+.mp.sel{border-color:#287b43;background:#e5f3d9}
+.mp.ok{border-color:#43893b;background:#bce9ae;cursor:default}
+.mp.no{border-color:#c45543;background:#ffdfd7}
 .ghost{position:fixed;pointer-events:none;width:130px;opacity:.9;z-index:10;transform:rotate(-4deg)}
 .ghost img{width:100%}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px;margin:14px auto}
@@ -120,7 +126,7 @@ const A=[
 {w:'pan',ru:'сковорода',img:'../a/images/pan.webp'},
 {w:'mat',ru:'коврик',img:'../a/images/mat.webp'}
 ];
-const names=['Карточки','1. Найди картинку','2. Послушай и выбери','3. Найди слово','4. Перетащи слово','5. Пары','6. Вставь O','7. Собери слово','8. Лишняя картинка','9. Поймай звук O','10. История'];
+const names=['Карточки','1. Найди картинку','2. Послушай и выбери','3. Найди слово','4. Перетащи слово','5. Пары','6. Вставь O','7. Собери слово','8. Лишняя картинка','9. Поймай звук O','10. Соедини пары','11. Русский → английский','12. Английский → русский'];
 const $=id=>document.getElementById(id);
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 const pick=(arr,n,excl)=>shuffle(arr.filter(x=>x!==excl)).slice(0,n);
@@ -149,8 +155,8 @@ function go(i){
   if(i===4)initDrag();
   if(i>0&&i!==9)prog(UNIT[i],DIV[i]);
 }
-const UNIT=[null,'.q','.q','.q','.drop','.mem','.q','.q','.q','.q','.q'];
-const DIV=[1,1,1,1,1,2,1,1,1,1,1];
+const UNIT=[null,'.q','.q','.q','.drop','.mem','.q','.q','.q','.q','.mp','.q','.q'];
+const DIV=[1,1,1,1,1,2,1,1,1,1,2,1,1];
 
 // Count finished units inside the current stage and update the counter.
 function prog(unit='.q',div=1){
@@ -207,7 +213,7 @@ const R=[
 // 1. Find the picture for the word
 ()=>{
   const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
-  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="word">'+shw(q.w)+'</div>'+au(q.w.w)+
+  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="word">'+shw(q.w)+'</div><div class="ru">'+q.w.ru+'</div>'+au(q.w.w)+
     '<div class="opts4">'+q.opts.map(o=>'<button class="opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+pic(o)+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
 },
 
@@ -221,7 +227,7 @@ const R=[
 // 3. Find the word for the picture
 ()=>{
   const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
-  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q">'+pic(q.w)+
+  return '<section><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q">'+pic(q.w)+'<div class="ru">'+q.w.ru+'</div>'+
     '<div class="opts4">'+q.opts.map(o=>'<button class="opt word-opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+o.w+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
 },
 
@@ -243,7 +249,7 @@ const R=[
 // 6. Fill in the missing O
 ()=>{
   const qs=shuffle(W);
-  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q">'+pic(w)+
+  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q">'+pic(w)+'<div class="ru">'+w.ru+'</div>'+
     '<div class="word">'+w.w.replace('o','_')+'</div>'+
     '<div class="opts4">'+shuffle(['o','a','e','i']).map(l=>'<button class="opt word-opt" data-ok="'+(l==='o'?'1':'')+'" onclick="pickOpt(this)">'+l+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
 },
@@ -251,7 +257,7 @@ const R=[
 // 7. Build the word from letters
 ()=>{
   const qs=shuffle(W);
-  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q" data-word="'+w.w+'">'+pic(w)+
+  return '<section><p class="progress" id="prog"></p>'+qs.map(w=>'<div class="q" data-word="'+w.w+'">'+pic(w)+'<div class="ru">'+w.ru+'</div>'+
     '<div class="built word"></div><div class="letters">'+shuffle(w.w.split('')).map(l=>'<button class="opt" onclick="addL(this)">'+l+'</button>').join('')+'</div>'+
     '<div class="foot"><button onclick="resetL(this)">Сначала</button><button class="primary" onclick="checkL(this)">Проверить</button></div><p class="hint"></p></div>').join('')+'</section>';
 },
@@ -275,17 +281,28 @@ const R=[
     '</section>';
 },
 
-// 10. Story with gaps
+// 10. Match up: tap an English word, then its Russian translation
 ()=>{
-  const qs=[
-    ['Tom has a red ___.',['sock','box','pot','mop'],'sock'],
-    ['Dot stops by a ___.',['pond','box','top','mop'],'pond'],
-    ['A frog sits on a ___.',['log','dog','fox','doll'],'log'],
-    ['Dot ___ the sock.',['drops','takes','runs','sits'],'drops'],
-    ['Tom gets the sock. Dot sits by ___.',['Tom','pot','rock','box'],'Tom']
-  ];
-  return '<section><h2>Dot and the Red Sock</h2><p class="sub">Прочитай и выбери слово.</p><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="story">'+q[0].replace('___','<span class="blank"></span>')+'</div>'+
-    '<div class="opts4">'+shuffle(q[1]).map(o=>'<button class="opt word-opt" data-ok="'+(o===q[2]?'1':'')+'" onclick="pickOpt(this)">'+o+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+  const set=pick(W,6);
+  const left=shuffle(set), right=shuffle(set);
+  return '<section><h2>Соедини слово и перевод</h2><p class="sub">Нажми слово, потом перевод.</p><p class="progress" id="prog"></p><div class="drag-row">'+
+    '<div>'+left.map(w=>'<div class="mp mp-en" data-id="'+w.w+'" onclick="matchTap(this)"><span class="word-opt">'+w.w+'</span></div>').join('')+'</div>'+
+    '<div>'+right.map(w=>'<div class="mp mp-ru" data-id="'+w.w+'" onclick="matchTap(this)"><span class="ru">'+w.ru+'</span></div>').join('')+'</div>'+
+    '</div></section>';
+},
+
+// 11. Russian to English
+()=>{
+  const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
+  return '<section><h2>Какое слово значит это?</h2><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="ru big">'+q.w.ru+'</div>'+pic(q.w)+
+    '<div class="opts4">'+q.opts.map(o=>'<button class="opt word-opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+o.w+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
+},
+
+// 12. English to Russian
+()=>{
+  const qs=shuffle(W).map(w=>({w,opts:shuffle([w,...pick(W,3,w)])}));
+  return '<section><h2>Что значит это слово?</h2><p class="progress" id="prog"></p>'+qs.map(q=>'<div class="q"><div class="word">'+shw(q.w)+'</div>'+au(q.w.w)+
+    '<div class="opts4">'+q.opts.map(o=>'<button class="opt word-opt" data-ok="'+(o===q.w?'1':'')+'" onclick="pickOpt(this)">'+o.ru+'</button>').join('')+'</div><p class="hint"></p></div>').join('')+'</section>';
 }
 ];
 
@@ -362,6 +379,22 @@ function checkL(btn){
     prog();
   }else{
     q.querySelector('.hint').textContent='Попробуй ещё раз! Нажми «Сначала».';
+  }
+}
+
+// ---------- Stage 10: match up ----------
+let matchSel=null;
+function matchTap(el){
+  if(el.dataset.done)return;
+  if(!matchSel){matchSel=el;el.classList.add('sel');return}
+  if(matchSel===el){el.classList.remove('sel');matchSel=null;return}
+  const a=matchSel;
+  a.classList.remove('sel');matchSel=null;
+  if(a.dataset.id===el.dataset.id&&a.classList.contains('mp-en')!==el.classList.contains('mp-en')){
+    [a,el].forEach(x=>{x.dataset.done='1';x.classList.add('ok')});
+    prog('.mp',2);
+  }else{
+    [a,el].forEach(x=>{x.classList.add('no');setTimeout(()=>x.classList.remove('no'),700)});
   }
 }
 
