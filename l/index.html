@@ -1,0 +1,124 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phonics L</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9e9;color:#26382d;font:18px system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:16px}
+header{background:#e5f3d9;border:4px solid #65a64e;border-radius:26px;padding:15px;text-align:center}
+h1{margin:0;color:#276b39;font-size:32px}
+.sub{color:#50634f;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:15px 0}
+button{font:inherit;cursor:pointer;background:#fff;border:2px solid #8bb77b;border-radius:16px;padding:12px 18px;color:#243b29;box-shadow:0 3px 0 #c6d9ba}
+button:disabled{opacity:.6;cursor:default}
+button.active,button.primary{background:#287b43;color:#fff;border-color:#287b43}
+button.good{background:#bce9ae;border-color:#43893b}
+button.bad{background:#ffdfd7;border-color:#c45543}
+button.audio{padding:6px 14px;font-size:20px;box-shadow:none}
+section{border:3px solid #79b65b;border-radius:24px;padding:18px;background:#fffdf5;text-align:center;margin:18px 0}
+.word{font-size:46px;font-weight:800;letter-spacing:2px}
+.ipa{color:#50634f;font-size:20px}
+.ru{font-size:26px;margin:6px 0}
+.ru.big{font-size:34px;font-weight:700}
+.vowel{color:#c34330}
+.pic{width:150px;height:130px;object-fit:contain;display:block;margin:8px auto;background:#fff;border-radius:18px}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:16px auto}
+.opts4 button{font-size:22px;padding:8px}
+.opts4 button img.pic{width:100%;height:120px;margin:0}
+.opts4 button.word-opt{font-size:30px;font-weight:700;padding:18px}
+.q{padding:18px 0;border-top:1px solid #d5dfbf}
+.q:first-of-type{border-top:0}
+.hint{min-height:28px;font-weight:650;margin:6px}
+.progress{font-weight:700;color:#276b39}
+.letters{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.letters button{font-size:28px;min-width:52px}
+.built{min-height:50px;letter-spacing:6px}
+.foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.deckcard{position:relative;max-width:440px;min-height:330px;margin:12px auto;border:2px solid #8bb77b;border-radius:20px;background:#fff;cursor:pointer;padding:20px 16px 56px}
+.deckcard .front,.deckcard .back{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:290px}
+.deckcard .back{display:none}
+.deckcard.flipped .front{display:none}
+.deckcard.flipped .back{display:flex}
+.deckcard .word{font-size:60px}
+.deckcard .audio{position:absolute;bottom:14px;left:50%;transform:translateX(-50%)}
+.deckcard .tap{position:absolute;top:6px;left:0;right:0;margin:0}
+.ctr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ctr button{min-width:140px}
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px;margin:16px auto}
+.mem{height:110px;border:2px solid #8bb77b;border-radius:16px;background:#e5f3d9;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;user-select:none}
+.mem .face{display:none;width:100%;height:100%;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.mem.open .face{display:flex}
+.mem.open .back{display:none}
+.mem .face img{width:100%;height:100%;object-fit:contain}
+.mem[data-done]{background:#bce9ae;border-color:#43893b;cursor:default}
+.drag-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:16px auto;align-items:center}
+.drag{touch-action:none;cursor:grab;background:#fff;border:2px solid #8bb77b;border-radius:16px;padding:6px;user-select:none}
+.drag img{width:100%;height:100px;object-fit:contain;display:block}
+.drop{border:3px dashed #8bb77b;border-radius:16px;padding:18px 8px;font-size:30px;font-weight:800;background:#fff}
+.drop.good{background:#bce9ae;border-style:solid;border-color:#43893b}
+.drop.shake{background:#ffdfd7;border-color:#c45543}
+.drag.done{opacity:.35;pointer-events:none}
+.mp{border:3px solid #8bb77b;border-radius:16px;background:#fff;padding:14px 8px;margin:8px 0;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center}
+.mp .word-opt{font-size:26px;font-weight:700}
+.mp .ru{font-size:22px;margin:0}
+.mp.sel{border-color:#287b43;background:#e5f3d9}
+.mp.ok{border-color:#43893b;background:#bce9ae;cursor:default}
+.mp.no{border-color:#c45543;background:#ffdfd7}
+.ghost{position:fixed;pointer-events:none;width:130px;opacity:.9;z-index:10;transform:rotate(-4deg)}
+.ghost img{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px;margin:14px auto}
+.tile{border:3px solid #cfd9c4;border-radius:16px;background:#fff;padding:4px;cursor:pointer}
+.tile img{width:100%;height:95px;object-fit:contain;display:block}
+.tile.sel{border-color:#287b43;background:#e5f3d9}
+.tile.ok{border-color:#43893b;background:#bce9ae}
+.tile.no{border-color:#c45543;background:#ffdfd7}
+.story{line-height:1.9;font-size:24px}
+.story .blank{display:inline-block;min-width:110px;border-bottom:3px solid #287b43}
+.note{color:#8a4b2b;font-size:14px}
+footer{text-align:center;font-size:13px;margin:20px;color:#596d53}
+main{padding-bottom:90px}
+.ex{scroll-margin-top:12px}
+.ex-title{font-size:24px;margin:24px 0 0;color:#276b39}
+#tracker{position:fixed;left:0;right:0;bottom:0;background:#fffdf5;border-top:3px solid #79b65b;padding:12px 10px;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;z-index:5}
+.tdot{width:16px;height:16px;border-radius:50%;background:#dfe5d6;border:2px solid #bfcbb1;padding:0;box-shadow:none;cursor:pointer;margin:0;min-width:0}
+.tdot.ok{background:#4b9b52;border-color:#2f7a33}
+.tdot.err{background:#e8a34e;border-color:#b5732a}
+@media(max-width:480px){main{padding:9px}section{padding:12px}.word{font-size:38px}.deckcard .word{font-size:48px}.mem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.pic{width:120px;height:110px}}
+
+.poster{max-width:100%;border-radius:16px}.crop{width:160px;height:145px;display:block;margin:8px auto}.opts4 .crop{width:100%;height:130px}.mem .crop{width:100%;height:90px}.deckcard .crop{width:250px;height:230px}.storypic{width:100%;max-width:460px;height:auto}.letter{color:#c34330}.q input{font:inherit;font-size:26px;width:80%;padding:10px;border:2px solid #79b65b;border-radius:12px}.selected{outline:4px solid #287b43}.deckcard{min-height:320px}.story{font-size:26px}.opts4 button{min-width:0;overflow-wrap:anywhere}
+</style><main><header><a href="../">← Все уроки</a><h1>Phonics · L l [l]</h1><p>Учимся читать · Lesson 3</p></header><div id="screen"></div><nav id="tracker"></nav><footer>© Чемоданчик учителя английского</footer></main><script>
+const W=[['leaf','лист',[155,275,111,105]],['lamp','фонарь',[310,210,100,410]],['lake','озеро',[550,443,190,115]],['lion','лев',[122,498,190,338]],['llama','лама',[349,514,209,391]],['ladder','лестница',[911,365,99,253]],['lock','замок',[814,739,80,113]],['lunch','обед',[115,854,270,273]],['lollipop','леденец',[569,850,122,232]],['lemon','лимон',[420,1025,120,115]],['leg','нога',[855,909,151,391]],['ladybug','божья коровка',[70,1145,146,129]]];
+const story=['Lucy sees a little llama.','The llama likes a leaf.','Lucy looks at the lake.','The llama walks to the lake.','Lucy gives the llama a lemon.','Lucy and the llama laugh.'];
+const $=s=>document.querySelector(s), shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pic=w=>'<svg class="crop" role="img" aria-label="'+w[1]+'" viewBox="'+w[2].join(' ')+'"><image href="words.png" width="1055" height="1491"/></svg>';
+const word=w=>w[0].replace(/l/g,'<span class="letter">l</span>');
+function speak(t){if(!window.speechSynthesis)return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.75;let v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB');if(v)u.voice=v;speechSynthesis.speak(u)}
+const audio=w=>'<button class="audio" onclick="event.stopPropagation();speak(\''+w[0]+'\')">🔊 Слушать</button>';
+let sections=[], queue=W.slice(), learned=0;
+function add(title,body){let i=sections.length;sections.push('<section class="ex" id="ex'+i+'"><h2>'+title+'</h2><p class="progress"></p>'+body+'</section>')}
+function progress(el){let s=el.closest('section'),a=s.querySelectorAll('.q'),b=s.querySelectorAll('.q[data-done]');s.querySelector('.progress').textContent=b.length+' / '+a.length;if(a.length===b.length)dot(s.id,s.dataset.miss?'err':'ok')}
+function dot(id,state){document.querySelector('[data-target="'+id+'"]').classList.add(state)}
+function check(btn,ok){let q=btn.closest('.q');if(q.dataset.done)return;if(ok){q.dataset.done='1';btn.classList.add('good');q.querySelectorAll('button').forEach(b=>b.disabled=true);q.querySelector('.hint').textContent='Отлично! ⭐';progress(q)}else{q.closest('section').dataset.miss='1';btn.classList.add('bad');q.querySelector('.hint').textContent='Попробуй ещё раз!'}}
+const q=(body)=>'<div class="q">'+body+'<p class="hint" aria-live="polite"></p></div>';
+const opt=(label,ok)=>'<button onclick="check(this,'+ok+')">'+label+'</button>';
+const choices=(arr)=>'<div class="opts4">'+arr.join('')+'</div>';
+const opts=(w,render)=>choices(shuffle([w,...shuffle(W.filter(x=>x!==w)).slice(0,3)]).map(x=>opt(render(x),x===w)));
+function drawDeck(){let d=$('#deck');if(!queue.length){d.innerHTML='<h3>Все 12 слов выучены! ⭐</h3><button onclick="queue=W.slice();learned=0;drawDeck()">Заново</button>';dot('ex1','ok');return}let w=queue[0];d.innerHTML='<p>Выучено '+learned+' / 12</p><div class="deckcard" onclick="this.classList.toggle(\'flipped\')" tabindex="0" onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()"><div class="front">'+pic(w)+'<div class="word">'+word(w)+'</div></div><div class="back">'+pic(w)+'<div class="ru big">'+w[1]+'</div></div>'+audio(w)+'</div><p>Нажми на карточку, чтобы увидеть перевод.</p><div class="ctr"><button onclick="queue.push(queue.shift());drawDeck()">Ещё учу</button><button class="primary" onclick="queue.shift();learned++;drawDeck()">Знаю ✓</button></div>'}
+function build(btn){let q=btn.closest('.q');q.querySelector('.built').textContent+=btn.textContent;btn.disabled=true}
+function reset(btn){let q=btn.closest('.q');q.querySelector('.built').textContent='';q.querySelectorAll('.letters button').forEach(b=>b.disabled=false)}
+add('Знакомимся с L l','<img class="poster" src="words.png" alt="Плакат L">');
+add('Карточки · Послушай и прочитай','<div id="deck"></div>');
+add('1. Найди картинку',shuffle(W).map(w=>q('<div class="word">'+w[0]+'</div>'+opts(w,pic))).join(''));
+add('2. Найди слово',shuffle(W).map(w=>q(pic(w)+opts(w,x=>x[0]))).join(''));
+add('3. Вставь первую букву',shuffle(W).map(w=>q(pic(w)+'<div class="word">_'+w[0].slice(1)+'</div>'+choices(shuffle(['l','b','r','t']).map(x=>opt(x,x==='l'))))).join(''));
+add('4. Собери слово',shuffle(W).map(w=>q(pic(w)+'<div class="built word"></div><div class="letters">'+shuffle(w[0].split('')).map(x=>'<button onclick="build(this)">'+x+'</button>').join('')+'</div><button onclick="reset(this)">Сначала</button> <button class="primary" onclick="check(this,this.closest(\'.q\').querySelector(\'.built\').textContent===\''+w[0]+'\')">Проверить</button>')).join(''));
+add('5. Какое слово написано правильно?',shuffle(W).map(w=>{let s=w[0], alternatives=[s,'r'+s.slice(1),'b'+s.slice(1),s.slice(0,-1)+'x'];return q(pic(w)+choices(shuffle(alternatives).map(x=>opt(x,x===s))))}).join(''));
+add('6. Найди L или l',Array.from({length:8},(_,i)=>q(choices(shuffle([i%2?'L':'l','I','T','J']).map(x=>opt(x,x===(i%2?'L':'l')))))).join(''));
+add('7. Прочитай и выбери перевод',shuffle(W).map(w=>q('<div class="word">'+w[0]+'</div>'+opts(w,x=>x[1]))).join(''));
+add('8. Вспомни английское слово',shuffle(W).map(w=>q('<div class="ru big">'+w[1]+'</div>'+opts(w,x=>x[0]))).join(''));
+add('9. Напиши слово',shuffle(W).map(w=>q(pic(w)+'<input autocomplete="off" spellcheck="false" aria-label="Напиши слово"><button onclick="check(this,this.closest(\'.q\').querySelector(\'input\').value.trim().toLowerCase()===\''+w[0]+'\')">Проверить</button>')).join(''));
+const D=[['cat','кот','../a/images/cat.webp'],['dog','собака','../o/images/dog.webp'],['fox','лиса','../o/images/fox.webp'],['hat','шляпа','../a/images/hat.webp']];
+add('10. Лишнее слово · где нет L?',D.map(d=>q(choices(shuffle([d,...shuffle(W).slice(0,3)]).map(x=>opt(x[0],x===d))))).join(''));
+add('11. История · Lucy and the Little Llama','<img class="poster" src="story.png" alt="Lucy and the Little Llama">'+story.map(s=>'<p class="story">'+s+'</p>').join('')+'<button onclick="dot(\'ex12\',\'ok\');this.disabled=true">Я прочитал(а) ✓</button>');
+add('12. Закончи предложение',[[ 'Lucy sees a little …','llama','lion','lamp'],['The llama likes a …','leaf','lock','leg'],['Lucy looks at the …','lake','ladder','lamp'],['Lucy gives the llama a …','lemon','lollipop','lock']].map(([s,a,b,c])=>q('<p class="story">'+s+'</p>'+choices(shuffle([a,b,c]).map(x=>opt(x,x===a))))).join(''));
+add('13. Правда или неправда?',[['Lucy sees a lion.',false],['The llama likes a leaf.',true],['Lucy looks at a lake.',true],['Lucy gives the llama a lock.',false],['Lucy and the llama laugh.',true]].map(([s,a])=>q('<p class="story">'+s+'</p>'+choices([opt('True',a),opt('False',!a)]))).join(''));
+add('14. Финальное повторение',shuffle(W).map(w=>q(pic(w)+opts(w,x=>x[0]))).join(''));
+$('#screen').innerHTML=sections.join('');$('#tracker').innerHTML=sections.map((_,i)=>'<button class="tdot" data-target="ex'+i+'" aria-label="Раздел '+(i+1)+'" onclick="document.getElementById(\'ex'+i+'\').scrollIntoView({behavior:\'smooth\'})"></button>').join('');dot('ex0','ok');drawDeck();document.querySelectorAll('.q').forEach(q=>progress(q));
+</script></html>
